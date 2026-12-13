@@ -60,7 +60,7 @@ test("builder slugs are unique and module slugs are unique", () => {
 test("the built site has every page, valid structured data and safe headers", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "sc-build-"));
   try {
-    execFileSync(process.execPath, [path.join(ROOT, "scripts", "build.mjs")], { env: { ...process.env, SC_OUT: out, SITE_URL: "https://theguysaccount.github.io/startup-college-startups-101" }, stdio: "pipe" });
+    execFileSync(process.execPath, [path.join(ROOT, "scripts", "build.mjs")], { env: { ...process.env, SC_OUT: out, SC_APPLY_URL: "", SITE_URL: "https://theguysaccount.github.io/startup-college-startups-101" }, stdio: "pipe" });
     const sitemap = fs.readFileSync(path.join(out, "sitemap.xml"), "utf8");
     assert.equal((sitemap.match(/<loc>/g) || []).length, 1 + course.modules.length * 2 + 1 + 2 + 1, "home, modules, templates, template list, two tools, about");
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -81,5 +81,33 @@ test("the built site has every page, valid structured data and safe headers", ()
     }
     assert.deepEqual(missing.slice(0, 10), []);
     assert.doesNotMatch(fs.readFileSync(path.join(out, "progress", "index.html"), "utf8"), /data-slot="apply"/, "the program link is off unless its key is set");
+  } finally { fs.rmSync(out, { recursive: true, force: true }); }
+});
+
+test("an optional founder program is shown only on progress and doesn't take course data", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "sc-program-"));
+  const build = (url) => execFileSync(process.execPath, [path.join(ROOT, "scripts", "build.mjs")], {
+    env: { ...process.env, SC_OUT: out, SITE_URL: "https://learn.startupcollege.io", SC_APPLY_URL: url }, stdio: "pipe",
+  });
+  const read = (name) => fs.readFileSync(path.join(out, name, "index.html"), "utf8");
+  try {
+    build("https://creditable.vc/apply");
+    const page = read("progress");
+    assert.equal(page.match(/data-slot="apply"/g)?.length, 1);
+    assert.match(page, /href="https:\/\/creditable\.vc\/apply" rel="noopener noreferrer" data-slot="apply"/);
+    assert.match(page, /7% equity partnership requires a separate signed agreement/);
+    assert.match(page, /doesn't change your chances/);
+    assert.match(page, /don't send your progress, answers or documents/);
+    assert.doesNotMatch(page, /Startup College runs|<form|utm_|mailto:|[?&]email=/i);
+    assert.doesNotMatch(read(""), /data-slot="apply"/);
+    const lesson = read("modules/raise-a-pre-seed-round");
+    assert.match(lesson, /https:\/\/creditable\.vc\/first-check\/lead-investors/);
+    assert.doesNotMatch(lesson, /creditable\.vc\/apply|data-slot="apply"/);
+    build("https://other.example/program");
+    assert.match(read("progress"), /href="https:\/\/other\.example\/program"/);
+    assert.doesNotMatch(read("progress"), /7% equity partnership|Creditable|Startup College runs/);
+    for (const url of ["javascript:void(0)", "http://example.com", "https://a:b@example.com/"]) {
+      assert.throws(() => build(url), /public HTTPS URL/);
+    }
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });

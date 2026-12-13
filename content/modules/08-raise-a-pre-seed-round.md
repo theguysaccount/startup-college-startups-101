@@ -80,6 +80,10 @@ At pre-seed there's little data, so investors mostly weigh a few questions. Why 
 
 Early investors include angels (individuals investing their own money), pre-seed funds, angel networks, accelerators that invest in exchange for equity, and in some countries government-backed funds or regulated crowdfunding platforms. Many countries limit who may invest in a private company and how you may advertise a raise, which is another reason to speak to a lawyer first.
 
+One way to check a name is to look at a real round. In [Creditable's First Check Atlas](https://creditable.vc/first-check/lead-investors), filter for pre-seed leads and open an announcement. Does it say the firm led the round, co-led it, or just took part? Write down the exact role and the date. Then visit the firm's own site for current pitch instructions. A past investment tells you what happened then. It can't tell you whether the firm wants a pitch today.
+
+The directory is free and comes from the same team as this course. You can use it without applying to Creditable's separate builder program.
+
 Build a list of several dozen names in a spreadsheet, and track for each one:
 
 - how much they typically invest

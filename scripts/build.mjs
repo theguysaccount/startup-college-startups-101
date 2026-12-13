@@ -216,6 +216,23 @@ function templatesPage(course, v) {
   return shell({ title: `Free startup templates: pitch memo, MVP plan, raise plan and more | ${NAME}`, description: "Fill-in-online templates for first-time founders: pitch memo, customer discovery plan, MVP and launch plan, growth experiments, monthly update, raise plan, first-hire plan.", pathname: "templates/", body, v, og: "og/templates.png" });
 }
 
+function programLink() {
+  if (!APPLY_URL) return "";
+  const destination = new URL(APPLY_URL);
+  if (destination.protocol !== "https:" || destination.username || destination.password) {
+    throw new Error("SC_APPLY_URL must be a public HTTPS URL without credentials");
+  }
+  const creditable = destination.origin === "https://creditable.vc" && ["/apply", "/apply/"].includes(destination.pathname);
+  const details = creditable
+    ? "<p>Creditable is a separate builder program from the team behind this course. You can submit an idea, an app or a demo for free. A deck is optional.</p>" +
+      "<p>Selected builders can discuss a funded $200/month AI plan, network access and help with eligible credits. The proposed 7% equity partnership requires a separate signed agreement. Applying creates no commitment or promise of funding.</p>"
+    : "";
+  const label = creditable ? "View Creditable’s application" : "Read about the program";
+  return `<section class="apply"><h2>Want to keep building with others?</h2>${details}
+  <p>Applying is optional. Finishing this course doesn't change your chances. The link opens a separate site. We don't send your progress, answers or documents.</p>
+  <p><a class="btn" href="${esc(destination.href)}" rel="noopener noreferrer" data-slot="apply">${label}</a></p></section>`;
+}
+
 function progressPage(course, v) {
   const maxXp = course.modules.length * (50 + 50 + 100);
   const body = `
@@ -225,7 +242,7 @@ function progressPage(course, v) {
 <table class="progress"><thead><tr><th>Module</th><th>Read</th><th>Quiz</th><th>Document</th></tr></thead><tbody id="progress-rows"></tbody></table>
 <p class="actions"><button type="button" class="btn" id="all-docs">Download all my documents</button> <button type="button" class="btn ghost" id="print-record">Print my course record</button></p>
 <section class="record" id="record"></section>
-${APPLY_URL ? `<section class="apply"><h2>Want to keep going with others?</h2><p>${BRAND} runs a founder program. Applying is separate from this course and finishing the course doesn't change your chances.</p><p><a class="btn" href="${esc(APPLY_URL)}" rel="noopener" data-slot="apply">Read about the program</a></p></section>` : ""}
+${programLink()}
 <p><button type="button" class="linkish danger" id="reset-progress">Delete my progress from this browser</button></p>`;
   const builders = Object.fromEntries(course.modules.map((m) => [m.builder.slug, m.builder]));
   return shell({ title: `Your progress | ${NAME}`, description: "Your XP, module progress and finished documents in Startups 101, kept in this browser only.", pathname: "progress/", body, v, noindex: true,

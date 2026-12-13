@@ -68,7 +68,11 @@ Every canonical URL, the sitemap, robots.txt and asset paths move with `SITE_URL
 GitHub Pages is non-commercial, and the course is free.
 - **"Apply to be backed" link:** `gh variable set SC_APPLY_URL --body <program page> --repo theguysaccount/startup-college-startups-101`
   and redeploy. The progress page then shows a short note that the program is separate from the course and that
-  finishing the course doesn't change anyone's chances. Point it only at a real, open program page.
+  finishing the course doesn't change anyone's chances. Use a public HTTPS address without learner data.
+  Leave the variable empty to keep the link off. Setting it to [Creditable’s application](https://creditable.vc/apply)
+  adds a disclosure of the shared team, the proposed 7% equity partnership and the separate agreement.
+  Recheck the provider’s terms before enabling it or changing the offer. The free investor research exercise in
+  module 8 works independently of this setting.
 - **Donations:** `SC_SUPPORT_URL` (GitHub Sponsors or similar) adds "Support this free course" to the footer.
 - **Paid, reviewed certificates** (the optional key in the brief) need a separate host with Stripe and a human or
   AI reviewer; not on Pages. A certificate must never imply funding or employment outcomes.
